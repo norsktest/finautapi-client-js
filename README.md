@@ -1,4 +1,6 @@
-# FinAut API Client for Node.js
+
+# 🚧 FinAut API Client for Node.js
+(Work in progress)
 
 [![npm version](https://badge.fury.io/js/@norsktest%2Ffinautapi-client.svg)](https://www.npmjs.com/package/@norsktest/finautapi-client)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
