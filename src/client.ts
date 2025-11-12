@@ -25,6 +25,12 @@ import { ResultResource } from './resources/results';
 import { CompetencyResultResource } from './resources/competency-result';
 import { EmploymentResource } from './resources/employment';
 
+const DEFAULT_HOST = 'https://api.norsktest.no';
+const DEFAULT_TIMEOUT = 30000;
+const API_VERSION = 'v1';
+// const DEFAULT_TOKEN_URL = `${DEFAULT_HOST}/o/token/`;
+// const DEFAULT_API_URL = `${DEFAULT_HOST}/finautapi/v1/`;
+
 /**
  * Main client class for interacting with the FinAut API
  */
@@ -32,6 +38,10 @@ export class FinAutAPIClient {
   private httpClient: AxiosInstance;
   private authHandler: AuthHandler;
   private debug: boolean;
+  private tokenUrl: string;
+
+  // Public base URL for constructing hyperlinked fields
+  public readonly apiUrl: string;
 
   // Resource handlers
   public users: UserResource;
@@ -44,10 +54,14 @@ export class FinAutAPIClient {
 
   constructor(config: FinAutClientConfig) {
     const host = config.host || process.env.FINAUT_API_HOST || 'https://api.norsktest.no';
-    const timeout = config.timeout || 30000;
+    const timeout = config.timeout || DEFAULT_TIMEOUT;
     // Note: verifySsl is available in config but not currently used
     // In Node.js, SSL verification should be configured via custom https agent if needed
     this.debug = config.debug || false;
+    this.tokenUrl = config.tokenUrl || `${DEFAULT_HOST}/o/token/`;
+    this.apiUrl = config.apiUrl || `${DEFAULT_HOST}/finautapi/${API_VERSION}/`;
+    console.log(`[FinAut API] Token URL: ${this.tokenUrl}`);
+    console.log(`[FinAut API] API URL: ${this.apiUrl}`);
 
     // Create HTTP client
     this.httpClient = axios.create({
@@ -57,6 +71,43 @@ export class FinAutAPIClient {
         'Content-Type': 'application/json',
       },
     });
+
+    // Add request interceptor for debug logging
+    if (this.debug) {
+      this.httpClient.interceptors.request.use(
+        (config) => {
+          // Log POST/PUT/PATCH request data
+          if (config.data && ['post', 'put', 'patch'].includes(config.method?.toLowerCase() || '')) {
+            let data_to_log: string;
+            if (config.data instanceof URLSearchParams) {
+              // For URL-encoded form data, convert to object for readable logging
+              const params_obj: Record<string, string> = {};
+              config.data.forEach((value, key) => {
+                params_obj[key] = key === 'client_secret' ? '***' : value;
+              });
+              data_to_log = JSON.stringify(params_obj, null, 2);
+              console.log(`[FinAut API] Request ${config.method?.toUpperCase()} ${config.url}`);
+              console.log('[FinAut API] Form data:', data_to_log);
+            } else if (typeof config.data === 'string') {
+              // For string data, log as-is (but mask secrets)
+              const masked_data = config.data.replace(/client_secret=([^&]*)/gi, 'client_secret=***');
+              console.log(`[FinAut API] Request ${config.method?.toUpperCase()} ${config.url}`);
+              console.log('[FinAut API] Request data:', masked_data);
+            } else {
+              // For JSON data, stringify and mask secrets
+              const data_str = JSON.stringify(config.data, null, 2);
+              const masked_data = data_str.replace(/"client_secret"\s*:\s*"[^"]*"/gi, '"client_secret": "***"');
+              console.log(`[FinAut API] Request ${config.method?.toUpperCase()} ${config.url}`);
+              console.log('[FinAut API] Request data:', masked_data);
+            }
+          }
+          return config;
+        },
+        (error) => {
+          return Promise.reject(error);
+        }
+      );
+    }
 
     // Setup authentication
     const clientId = config.clientId || process.env.FINAUT_CLIENT_ID;
@@ -69,7 +120,7 @@ export class FinAutAPIClient {
       );
     }
 
-    this.authHandler = new OAuth2Handler(clientId, clientSecret, host, this.httpClient);
+    this.authHandler = new OAuth2Handler(clientId, clientSecret, host, this.httpClient, this.debug);
 
     // Initialize resource handlers
     this.users = new UserResource(this);
@@ -82,11 +133,23 @@ export class FinAutAPIClient {
   }
 
   /**
+   * Join base URL with endpoint path
+   */
+  private joinUrl(base: string, path: string): string {
+    // Remove trailing slash from base
+    const baseUrl = base.replace(/\/+$/, '');
+    // Remove leading slash from path
+    const pathUrl = path.replace(/^\/+/, '');
+    // Join with single slash
+    return `${baseUrl}/${pathUrl}`;
+  }
+
+  /**
    * Test connection to the API
    */
   public async testConnection(): Promise<boolean> {
     try {
-      await this.get('/api/');
+      await this.get('');
       return true;
     } catch (error) {
       return false;
@@ -133,10 +196,13 @@ export class FinAutAPIClient {
    */
   private async request<T = any>(
     method: string,
-    url: string,
+    endpoint: string,
     config?: AxiosRequestConfig
   ): Promise<T> {
     try {
+      // Join apiUrl with endpoint
+      const url = this.joinUrl(this.apiUrl, endpoint);
+
       // Get auth headers
       const authHeaders = await this.authHandler.getHeaders();
 

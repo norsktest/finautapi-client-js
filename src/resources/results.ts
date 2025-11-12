@@ -10,7 +10,7 @@ import { Result, ResultsListParams, PaginatedResponse } from '../types';
  */
 export class ResultResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/results';
+  private endpoint = 'results';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;

@@ -12,6 +12,8 @@ export interface FinAutClientConfig {
   timeout?: number;
   verifySsl?: boolean;
   debug?: boolean;
+  tokenUrl?: string;
+  apiUrl?: string;
 }
 
 /**
@@ -35,6 +37,15 @@ export interface PaginatedResponse<T> {
 }
 
 /**
+ * Employment information for work_for field
+ */
+export interface WorkForData {
+  department: string;
+  company: string;
+  franchise?: string;
+}
+
+/**
  * User object
  */
 export interface User {
@@ -49,7 +60,7 @@ export interface User {
   cell_phone?: string;
   newsalert?: boolean;
   userroles?: string[];
-  work_for?: string;
+  work_for?: WorkForData;
   encoded_userid?: string;
   userstatus_set?: UserStatus[];
   latest_status?: { [key: string]: UserStatus };
@@ -69,7 +80,7 @@ export interface UserCreateData {
   cell_phone?: string;
   newsalert?: boolean;
   userroles: string[];
-  work_for: string;
+  work_for: WorkForData;
 }
 
 /**

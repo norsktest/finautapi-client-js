@@ -10,7 +10,7 @@ import { Employment, ListParams, PaginatedResponse } from '../types';
  */
 export class EmploymentResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/employment';
+  private endpoint = 'employment';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;

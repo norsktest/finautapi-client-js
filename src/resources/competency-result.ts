@@ -15,7 +15,7 @@ import {
  */
 export class CompetencyResultResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/competency_result';
+  private endpoint = 'competency_result';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;

@@ -10,7 +10,7 @@ import { Department, ListParams, PaginatedResponse } from '../types';
  */
 export class DepartmentResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/departments';
+  private endpoint = 'departments';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;

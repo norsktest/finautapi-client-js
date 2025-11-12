@@ -15,7 +15,7 @@ import {
  */
 export class UserResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/user';
+  private endpoint = 'user';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;

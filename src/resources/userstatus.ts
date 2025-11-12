@@ -16,8 +16,8 @@ import {
  */
 export class UserStatusResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/userstatus';
-  private latestEndpoint = '/api/latestuserstatus';
+  private endpoint = 'userstatus';
+  private latestEndpoint = 'latestuserstatus';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;
@@ -66,11 +66,11 @@ export class UserStatusResource {
     comment?: string
   ): Promise<UserStatus> {
     const data: UserStatusCreateData = {
-      user: `/api/user/${userId}/`,
+      user: `${this.client.apiUrl}user/${userId}/`,
       appname,
       status: 'hvilende',
       reason,
-      status_set_by: `/api/user/${statusSetById}/`,
+      status_set_by: `${this.client.apiUrl}user/${statusSetById}/`,
       status_date: statusDate || new Date().toISOString().split('T')[0],
       comment,
     };
@@ -90,11 +90,11 @@ export class UserStatusResource {
     comment?: string
   ): Promise<UserStatus> {
     const data: UserStatusCreateData = {
-      user: `/api/user/${userId}/`,
+      user: `${this.client.apiUrl}user/${userId}/`,
       appname,
       status: 'utmeldt',
       reason,
-      status_set_by: `/api/user/${statusSetById}/`,
+      status_set_by: `${this.client.apiUrl}user/${statusSetById}/`,
       status_date: statusDate || new Date().toISOString().split('T')[0],
       comment,
     };

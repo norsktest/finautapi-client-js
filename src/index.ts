@@ -34,3 +34,6 @@ export { UserStatusResource } from './resources/userstatus';
 export { ResultResource } from './resources/results';
 export { CompetencyResultResource } from './resources/competency-result';
 export { EmploymentResource } from './resources/employment';
+
+// Utilities
+export { generateTestPersnrs, getTestPersnr, isValid as isValidPersnr } from './utils/persnr';

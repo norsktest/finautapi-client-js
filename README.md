@@ -108,13 +108,18 @@ const user = await client.users.get(userId);
 
 // Create a new user
 const newUser = await client.users.create({
-  persnr: '12345678901',
-  first_name: 'John',
-  last_name: 'Doe',
-  email: 'john.doe@example.com',
-  employee_alias: 'JDOE',
-  userroles: ['/api/userrole/1/', '/api/userrole/2/'],
-  work_for: '/api/employment/123/',
+  persnr: '55110094247', // Valid Norwegian SSN/D-number
+  first_name: 'Test',
+  last_name: 'Testesen',
+  email: 'test.bruker@example.com',
+  employee_alias: 'EMP001',
+  cell_phone: '12345678', // Max 8 digits
+  userroles: [`${client.apiUrl}userrole/afr_ka/`], // Full URL required
+  work_for: {
+    department: `${client.apiUrl}departments/2266/`,
+    company: `${client.apiUrl}companies/2265/`,
+    // franchise: `${client.apiUrl}franchises/123/`, // Optional
+  },
 });
 
 // Update a user (full update)
@@ -342,14 +347,48 @@ const user: User = users.results[0];
 
 // Type-safe user creation
 const userData: UserCreateData = {
-  persnr: '12345678901',
-  first_name: 'John',
-  last_name: 'Doe',
-  email: 'john@example.com',
-  userroles: ['/api/userrole/1/'],
-  work_for: '/api/employment/1/',
+  persnr: '55110094247', // Valid Norwegian SSN/D-number
+  first_name: 'Test',
+  last_name: 'Testesen',
+  email: 'test.bruker@example.com',
+  cell_phone: '12345678', // Max 8 digits
+  userroles: [`${client.apiUrl}userrole/afr_ka/`], // Full URL required
+  work_for: {
+    department: `${client.apiUrl}departments/2266/`,
+    company: `${client.apiUrl}companies/2265/`,
+  },
 };
 ```
+
+### Norwegian SSN/D-number Utilities
+
+The library includes utilities for generating and validating Norwegian SSN/D-numbers for testing:
+
+```typescript
+import { generateTestPersnrs, getTestPersnr, isValidPersnr } from '@norsktest/finautapi-client';
+
+// Get a single valid test D-number
+const testSSN = getTestPersnr();
+console.log(testSSN); // e.g., "55110094247"
+
+// Generate multiple test D-numbers (default: 40)
+const testSSNs = generateTestPersnrs(10);
+console.log(testSSNs); // Array of 10 valid D-numbers
+
+// Validate a Norwegian SSN/D-number
+const isValid = isValidPersnr('55110094247');
+console.log(isValid); // true
+
+// Use in user creation
+const newUser = await client.users.create({
+  persnr: getTestPersnr(), // Generates valid test SSN
+  first_name: 'Test',
+  last_name: 'Testesen',
+  // ... other fields
+});
+```
+
+**Note:** D-numbers are test identifiers with day+40 in the first two digits. These are valid for testing but should not be used for production data.
 
 ## Advanced Usage
 

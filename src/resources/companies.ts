@@ -10,7 +10,7 @@ import { Company, ListParams, PaginatedResponse } from '../types';
  */
 export class CompanyResource {
   private client: FinAutAPIClient;
-  private endpoint = '/api/companies';
+  private endpoint = 'companies';
 
   constructor(client: FinAutAPIClient) {
     this.client = client;

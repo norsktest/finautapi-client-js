@@ -4,29 +4,38 @@
  * This example shows how to create, update, and retrieve users.
  */
 
-import { FinAutAPIClient, ValidationError } from '../src';
+import { FinAutAPIClient, ValidationError, getTestPersnr } from '../src';
 
 async function main() {
   const client = new FinAutAPIClient({
     clientId: process.env.FINAUT_CLIENT_ID!,
     clientSecret: process.env.FINAUT_CLIENT_SECRET!,
+    debug: true,
   });
 
   try {
     console.log('Creating a new user...\n');
 
+    // Generate a valid test Norwegian SSN (D-number)
+    const testPersnr = getTestPersnr();
+    console.log(`Using test SSN: ${testPersnr}\n`);
+
     // Create a new user
     const newUser = await client.users.create({
-      persnr: '12345678901', // Norwegian SSN
-      first_name: 'John',
-      last_name: 'Doe',
-      email: 'john.doe@example.com',
-      employee_alias: 'JDOE001',
+      persnr: testPersnr, // Valid Norwegian SSN/D-number for testing
+      first_name: 'Test',
+      last_name: 'Testesen',
+      email: 'test.bruker@example.com',
+      employee_alias: 'EMP001',
       region: 'Oslo',
-      cell_phone: '+4712345678',
+      cell_phone: '12345678', // Max 8 digits (no country code)
       newsalert: true,
-      userroles: ['/api/userrole/1/'], // Replace with actual role URLs
-      work_for: '/api/employment/1/', // Replace with actual employment URL
+      userroles: [`${client.apiUrl}userrole/afr_ka/`], // AFR Kandidat role
+      work_for: {
+        department: `${client.apiUrl}departments/2266/`, // Testavdeling
+        company: `${client.apiUrl}companies/2265/`, // Testfirma
+        // franchise: `${client.apiUrl}franchises/123/`, // Optional
+      },
     });
 
     console.log('✓ User created successfully:');
@@ -59,7 +68,7 @@ async function main() {
     }
   } catch (error) {
     if (error instanceof ValidationError) {
-      console.error('Validation error:', error.message);
+      console.log("VALIDATION ERROR", JSON.stringify(error?.response?.data, null, 2));
       console.error('Status code:', error.statusCode);
     } else {
       console.error('Error:', error);

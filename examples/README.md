@@ -58,6 +58,9 @@ npx ts-node examples/02-create-user.ts
 
 **Note:** This creates real users in the test environment. Make sure to clean up after testing.
 
+---
+**Note:** The examples below have not been verified to work.
+
 ### 03-list-and-search.ts
 Demonstrates various search and filtering capabilities.
 
